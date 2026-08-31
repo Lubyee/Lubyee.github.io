@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>CET-4 冲刺教练</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--text:#182033;--muted:#6d7485;--line:#e9ebf2;--pri:#5167ff;--ok:#16a36a;--warn:#eaa21a;--bad:#d94a4a}
+*{box-sizing:border-box} body{margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text)}
+.app{max-width:1080px;margin:0 auto;padding:18px 16px 90px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}.brand{font-weight:800;font-size:22px}.pill{background:#eef0ff;color:var(--pri);padding:8px 12px;border-radius:999px;font-size:13px;font-weight:700}
+.grid{display:grid;grid-template-columns:1.25fr .75fr;gap:16px}.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 8px 28px rgba(28,35,70,.04)}
+.hero h1{font-size:28px;margin:0 0 8px}.hero p{color:var(--muted);margin:0 0 18px;line-height:1.7}.progress{height:10px;background:#eceefa;border-radius:999px;overflow:hidden}.bar{height:100%;width:0;background:linear-gradient(90deg,var(--pri),#7f90ff)}
+.tasks{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}.task{padding:13px;border:1px solid var(--line);border-radius:14px}.task b{display:block;font-size:18px;margin-top:4px}.task span{color:var(--muted);font-size:12px}
+.btn{border:0;border-radius:12px;padding:12px 16px;font-weight:800;cursor:pointer}.btn.primary{background:var(--pri);color:white}.btn.ghost{background:#f0f2f7;color:var(--text)}.btn.full{width:100%}.btns{display:flex;gap:8px;flex-wrap:wrap}
+.kpi{display:grid;grid-template-columns:1fr 1fr;gap:10px}.k{padding:14px;border-radius:14px;background:#f8f9fd}.k strong{display:block;font-size:26px}.k span{color:var(--muted);font-size:12px}
+.section{margin-top:16px}.section h2{font-size:18px;margin:0 0 12px}.nav{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;display:flex;gap:6px;background:white;border:1px solid var(--line);padding:8px;border-radius:16px;box-shadow:0 12px 30px rgba(30,40,80,.12);z-index:3}.nav button{border:0;background:transparent;padding:10px 14px;border-radius:10px;font-weight:700;cursor:pointer}.nav button.active{background:#eef0ff;color:var(--pri)}
+.view{display:none}.view.active{display:block}.wordbox{text-align:center;padding:28px 12px}.word{font-size:40px;font-weight:900;letter-spacing:.5px}.phon{color:var(--muted);margin-top:6px}.meaning{font-size:20px;margin:18px 0 8px}.example{color:var(--muted);line-height:1.7;max-width:700px;margin:0 auto 18px}.tag{display:inline-block;background:#eef0ff;color:var(--pri);padding:6px 9px;border-radius:999px;font-size:12px;margin:3px}
+.choice{display:block;width:100%;text-align:left;border:1px solid var(--line);background:white;border-radius:12px;padding:13px;margin:8px 0;cursor:pointer}.choice:hover{border-color:#b9c0ff}.choice.correct{border-color:var(--ok);background:#effaf5}.choice.wrong{border-color:var(--bad);background:#fff2f2}.explain{background:#f8f9fd;border-radius:12px;padding:14px;margin-top:12px;line-height:1.65}.small{font-size:12px;color:var(--muted)}
+.skill{margin:12px 0}.skillrow{display:flex;justify-content:space-between;font-size:13px}.mini{height:7px;background:#eceefa;border-radius:999px;margin-top:5px;overflow:hidden}.mini>div{height:100%;background:var(--pri)}
+.mistake{border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0}.empty{color:var(--muted);padding:14px;text-align:center}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.tasks{grid-template-columns:1fr 1fr 1fr}.hero h1{font-size:24px}.nav{width:calc(100% - 24px);justify-content:space-around}.nav button{padding:10px 8px;font-size:12px}.word{font-size:34px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top"><div class="brand">CET-4 冲刺教练</div><div class="pill" id="streakPill">连续 1 天</div></div>
+
+  <section id="home" class="view active">
+    <div class="grid">
+      <div class="card hero">
+        <h1>今天只做最值得做的内容</h1>
+        <p>系统会根据你的掌握度，优先安排高频词、薄弱语法和易错题。目标不是“学得多”，而是“更快把分数做上去”。</p>
+        <div class="progress"><div class="bar" id="dailyBar"></div></div>
+        <div class="tasks">
+          <div class="task"><span>今日单词</span><b id="wordTask">0 / 12</b></div>
+          <div class="task"><span>语法训练</span><b id="grammarTask">0 / 4</b></div>
+          <div class="task"><span>真题训练</span><b id="qTask">0 / 6</b></div>
+        </div>
+        <div class="btns" style="margin-top:16px"><button class="btn primary" onclick="go('words')">开始今日学习</button><button class="btn ghost" onclick="resetDay()">重置今日进度</button></div>
+      </div>
+      <div class="card">
+        <h2 style="margin-top:0">能力概览</h2>
+        <div class="kpi"><div class="k"><span>预计分数</span><strong id="score">425</strong></div><div class="k"><span>已掌握词</span><strong id="mastered">0</strong></div><div class="k"><span>答题正确率</span><strong id="accuracy">--</strong></div><div class="k"><span>待复习</span><strong id="due">0</strong></div></div>
+      </div>
+    </div>
+    <div class="card section"><h2>你的能力地图</h2><div id="skills"></div></div>
+  </section>
+
+  <section id="words" class="view">
+    <div class="card wordbox">
+      <div class="small">高频核心词 · 优先级自适应</div>
+      <div class="word" id="wordText"></div><div class="phon" id="phon"></div>
+      <div class="meaning" id="meaning"></div><div class="example" id="example"></div><div id="tags"></div>
+      <div class="btns" style="justify-content:center;margin-top:18px">
+        <button class="btn ghost" onclick="gradeWord(0)">不认识</button>
+        <button class="btn ghost" onclick="gradeWord(1)">模糊</button>
+        <button class="btn primary" onclick="gradeWord(2)">认识</button>
+        <button class="btn ghost" onclick="gradeWord(3)">很熟</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="grammar" class="view"><div class="card"><div class="small">四级高收益语法训练</div><h2 id="gTitle"></h2><p id="gRule" style="line-height:1.75"></p><div id="gQuestion"></div></div></section>
+  <section id="quiz" class="view"><div class="card"><div class="small">仿真训练 · 原创题</div><h2 id="qTitle"></h2><p id="qStem" style="line-height:1.8"></p><div id="qChoices"></div><div id="qExplain"></div></div></section>
+  <section id="mistakes" class="view"><div class="card"><h2>错题本</h2><div id="mistakeList"></div></div></section>
+</div>
+
+<div class="nav">
+<button id="nav-home" class="active" onclick="go('home')">今日</button><button id="nav-words" onclick="go('words')">单词</button><button id="nav-grammar" onclick="go('grammar')">语法</button><button id="nav-quiz" onclick="go('quiz')">刷题</button><button id="nav-mistakes" onclick="go('mistakes')">错题</button>
+</div>
+<script>
+const WORDS = [
+['significant','/sɪɡˈnɪfɪkənt/','重要的；显著的','There has been a significant increase in online learning.',['高频','同义替换: substantial / considerable']],
+['decline','/dɪˈklaɪn/','下降；衰退；拒绝','The report shows a gradual decline in household spending.',['高频','熟词多义']],
+['maintain','/meɪnˈteɪn/','维持；坚持认为','Regular exercise helps maintain physical and mental health.',['高频','阅读']],
+['contribute','/kənˈtrɪbjuːt/','贡献；促成','Lack of sleep may contribute to poor concentration.',['高频','搭配: contribute to']],
+['essential','/ɪˈsenʃl/','必不可少的；本质的','Communication skills are essential for teamwork.',['核心词','同义: vital / crucial']],
+['indicate','/ˈɪndɪkeɪt/','表明；暗示','Recent studies indicate that habits are easier to form with clear cues.',['高频','研究类文章']],
+['reveal','/rɪˈviːl/','揭示；透露','The survey revealed a clear change in consumer preferences.',['阅读高频','同义: show / disclose']],
+['approach','/əˈprəʊtʃ/','方法；接近；处理','A different approach may be needed to solve the problem.',['高频','熟词多义']],
+['occur','/əˈkɜː/','发生；出现','Most errors occur when people are under time pressure.',['核心词']],
+['assume','/əˈsjuːm/','假定；认为；承担','We should not assume that all learners have the same needs.',['高频','推理题']],
+['evidence','/ˈevɪdəns/','证据；依据','There is little evidence to support the claim.',['阅读高频']],
+['concern','/kənˈsɜːn/','担忧；涉及；关心','Privacy remains a major concern for many users.',['熟词多义']],
+['potential','/pəˈtenʃl/','潜在的；潜力','The new technology has the potential to reduce energy use.',['高频']],
+['benefit','/ˈbenɪfɪt/','益处；使受益','Students can benefit from regular review.',['核心词']],
+['factor','/ˈfæktə/','因素','Cost is only one factor in the decision.',['基础高频']],
+['impact','/ˈɪmpækt/','影响；冲击','Social media has a strong impact on how news spreads.',['高频']],
+['reduce','/rɪˈdjuːs/','减少；降低','Simple changes can reduce unnecessary waste.',['核心词']],
+['require','/rɪˈkwaɪə/','需要；要求','The task requires careful reading rather than fast guessing.',['核心词']],
+['available','/əˈveɪləbl/','可获得的；有空的','More learning resources are now available online.',['高频']],
+['likely','/ˈlaɪkli/','可能的；很可能','People are more likely to remember information they actively use.',['高频','搭配: be likely to']],
+['despite','/dɪˈspaɪt/','尽管','Despite the difficulty, the team completed the project on time.',['连接词','阅读逻辑']],
+['whereas','/ˌweərˈæz/','然而；而','Some students prefer videos, whereas others learn better from text.',['逻辑词','对比']],
+['therefore','/ˈðeəfɔː/','因此','The evidence was weak; therefore, the conclusion was questioned.',['逻辑词','因果']],
+['consume','/kənˈsjuːm/','消耗；消费','Modern devices consume less energy than older models.',['高频']],
+['establish','/ɪˈstæblɪʃ/','建立；证实','The research aims to establish a link between sleep and memory.',['高频']],
+['conduct','/kənˈdʌkt/','实施；进行；引导','Researchers conducted a survey among university students.',['研究类','高频']],
+['alternative','/ɔːlˈtɜːnətɪv/','替代的；可供选择的事物','Cycling is an affordable alternative to driving.',['高频']],
+['primary','/ˈpraɪməri/','主要的；首要的','The primary goal is to improve reading accuracy.',['高频']],
+['estimate','/ˈestɪmeɪt/','估计；估算','Experts estimate that the change could save millions each year.',['高频']],
+['individual','/ˌɪndɪˈvɪdʒuəl/','个人；个体的','The best study method varies from one individual to another.',['核心词']]
+];
+const GRAMMAR=[
+{t:'长难句主干：先找谓语',r:'四级阅读里最有效的第一步不是逐词翻译，而是先找主句的主语和谓语，再处理从句、介词短语和非谓语。',q:'The report, which was published last week, ____ that students who sleep regularly perform better.',o:['suggest','suggests','suggesting','to suggest'],a:1,e:'真正主语是 The report，which was published last week 是非限制性定语从句。主语为单数，所以谓语用 suggests。'},
+{t:'定语从句：看先行词和缺失成分',r:'关系词 who/which/that 在从句中通常承担主语或宾语。where/when 往往对应地点或时间状语。',q:'The library is a place ____ students can study without being disturbed.',o:['which','where','what','that'],a:1,e:'从句 students can study... 结构完整，缺地点状语，因此用 where。'},
+{t:'非谓语：先看主动还是被动',r:'非谓语题先判断逻辑主语与动作关系。主动常用 doing，被动常用 done，目的常用 to do。',q:'____ by the sudden change, many customers delayed their decisions.',o:['Surprising','Surprised','To surprise','Having surprise'],a:1,e:'customers 是“感到惊讶”的对象，与 surprise 是被动关系，所以用 Surprised。'},
+{t:'虚拟语气：建议类动词后的 should + 动词原形',r:'suggest / recommend / demand / insist 等表示建议、要求时，其后的宾语从句常用 (should) + 动词原形。',q:'The teacher recommended that every student ____ a vocabulary notebook.',o:['keeps','kept','keep','keeping'],a:2,e:'recommend that... 属于建议类虚拟语气，should 可省略，因此用动词原形 keep。'}
+];
+const QUESTIONS=[
+{t:'仔细阅读 · 同义替换',s:'A recent study found that students who reviewed new words at increasing intervals remembered them far better than those who repeated the same list many times in one sitting. The researchers argue that spacing forces the brain to retrieve information after partial forgetting, which strengthens memory.',o:['Repeated exposure in one sitting is the best method.','Spacing review can improve long-term memory.','Forgetting always harms vocabulary learning.','Students should avoid reviewing familiar words.'],a:1,e:'原文核心是 increasing intervals + remembered far better，对应“间隔复习改善长期记忆”。',tag:'同义替换'},
+{t:'仔细阅读 · 观点判断',s:'Some companies once believed that longer working hours automatically led to higher productivity. However, newer evidence suggests that excessive hours often increase fatigue and mistakes, reducing the quality of work.',o:['Longer hours always improve output.','Fatigue has little effect on work quality.','Excessive working hours may reduce productivity.','Companies should eliminate all overtime.'],a:2,e:'however 后通常是作者真正强调的信息：过长工时增加疲劳和错误，因此可能降低生产率。',tag:'转折逻辑'},
+{t:'词义推断',s:'Although the new policy was initially criticized, public opposition gradually diminished after its benefits became clearer.',o:['increased','disappeared completely','became weaker','changed direction'],a:2,e:'diminished 根据 gradually 与语境应理解为“逐渐减弱”。',tag:'词义推断'},
+{t:'逻辑关系',s:'The device is relatively cheap to produce. ______, it consumes much less energy than older models.',o:['Nevertheless','Moreover','Otherwise','Instead'],a:1,e:'前后都是优点，为递进补充关系，因此用 Moreover。',tag:'篇章逻辑'},
+{t:'长难句理解',s:'People who regularly test themselves on what they have learned, even when they make mistakes, tend to remember more than those who simply reread the material.',o:['Making mistakes prevents learning.','Self-testing can strengthen memory.','Rereading is always more effective than testing.','Only perfect answers improve memory.'],a:1,e:'主干是 People ... tend to remember more than those...，意思是自我测试者记得更多。',tag:'长难句'},
+{t:'翻译思维 · 结构选择',s:'“越来越多的大学生意识到规律运动的重要性。” 哪个英文表达最自然？',o:['More and more college students realize the importance of regular exercise.','More college students are realizing regular exercise important.','Increasing college students know exercise is importance.','More and more students realize regularly exercise importance.'],a:0,e:'“越来越多”可用 more and more；“意识到……的重要性”是 realize the importance of...；regular exercise 为自然搭配。',tag:'翻译'}
+];
+let S=JSON.parse(localStorage.getItem('cet4coach')||'null')||{wordDone:0,gDone:0,qDone:0,answers:0,correct:0,mastered:{},mistakes:[],wordIndex:0,gIndex:0,qIndex:0,streak:1,last:new Date().toDateString(),skills:{词汇:45,长难句:42,同义替换:40,阅读定位:48,语法:43,翻译:41}};
+function save(){localStorage.setItem('cet4coach',JSON.stringify(S));renderHome()}
+function go(id){document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active');document.getElementById('nav-'+id).classList.add('active'); if(id==='words')renderWord(); if(id==='grammar')renderGrammar(); if(id==='quiz')renderQ(); if(id==='mistakes')renderMistakes()}
+function renderHome(){document.getElementById('wordTask').textContent=Math.min(S.wordDone,12)+' / 12';document.getElementById('grammarTask').textContent=Math.min(S.gDone,4)+' / 4';document.getElementById('qTask').textContent=Math.min(S.qDone,6)+' / 6';let p=(Math.min(S.wordDone,12)+Math.min(S.gDone,4)+Math.min(S.qDone,6))/22*100;document.getElementById('dailyBar').style.width=p+'%';document.getElementById('mastered').textContent=Object.keys(S.mastered).filter(k=>S.mastered[k]>=2).length;document.getElementById('accuracy').textContent=S.answers?Math.round(S.correct/S.answers*100)+'%':'--';document.getElementById('due').textContent=Object.keys(S.mastered).filter(k=>S.mastered[k]<2).length;let score=390+Math.round((Object.values(S.skills).reduce((a,b)=>a+b,0)/6)*1.3);document.getElementById('score').textContent=Math.min(650,score);document.getElementById('streakPill').textContent='连续 '+S.streak+' 天';let html='';for(const [k,v] of Object.entries(S.skills)){html+=`<div class="skill"><div class="skillrow"><span>${k}</span><b>${v}%</b></div><div class="mini"><div style="width:${v}%"></div></div></div>`}document.getElementById('skills').innerHTML=html}
+function renderWord(){let w=WORDS[S.wordIndex%WORDS.length];wordText.textContent=w[0];phon.textContent=w[1];meaning.textContent=w[2];example.textContent=w[3];tags.innerHTML=w[4].map(x=>`<span class="tag">${x}</span>`).join('')}
+function gradeWord(g){let w=WORDS[S.wordIndex%WORDS.length][0];S.mastered[w]=g;S.wordDone++;S.wordIndex=(S.wordIndex+1)%WORDS.length;S.skills.词汇=Math.min(98,S.skills.词汇+(g>=2?1:0));save();renderWord();if(S.wordDone>=12)go('grammar')}
+function renderGrammar(){let g=GRAMMAR[S.gIndex%GRAMMAR.length];gTitle.textContent=g.t;gRule.textContent=g.r;gQuestion.innerHTML=`<p><b>${g.q}</b></p>`+g.o.map((x,i)=>`<button class="choice" onclick="answerG(${i})">${String.fromCharCode(65+i)}. ${x}</button>`).join('')}
+function answerG(i){let g=GRAMMAR[S.gIndex%GRAMMAR.length];let btns=[...gQuestion.querySelectorAll('.choice')];btns.forEach((b,j)=>b.classList.add(j===g.a?'correct':(j===i?'wrong':'')));let ok=i===g.a;S.answers++;if(ok)S.correct++;else S.mistakes.unshift({type:'语法',title:g.t,stem:g.q,explain:g.e});S.gDone++;S.skills.语法=Math.max(20,Math.min(98,S.skills.语法+(ok?2:-1)));save();setTimeout(()=>{S.gIndex=(S.gIndex+1)%GRAMMAR.length;save();if(S.gDone>=4)go('quiz');else renderGrammar()},700)}
+function renderQ(){let q=QUESTIONS[S.qIndex%QUESTIONS.length];qTitle.textContent=q.t;qStem.textContent=q.s;qChoices.innerHTML=q.o.map((x,i)=>`<button class="choice" onclick="answerQ(${i})">${String.fromCharCode(65+i)}. ${x}</button>`).join('');qExplain.innerHTML=''}
+function answerQ(i){let q=QUESTIONS[S.qIndex%QUESTIONS.length];let btns=[...qChoices.querySelectorAll('.choice')];btns.forEach((b,j)=>b.classList.add(j===q.a?'correct':(j===i?'wrong':'')));let ok=i===q.a;S.answers++;if(ok)S.correct++;else S.mistakes.unshift({type:'真题训练',title:q.tag,stem:q.s,explain:q.e});S.qDone++;let key=q.tag.includes('同义')?'同义替换':q.tag.includes('长难句')?'长难句':q.tag.includes('翻译')?'翻译':'阅读定位';S.skills[key]=Math.max(20,Math.min(98,S.skills[key]+(ok?2:-1)));qExplain.innerHTML=`<div class="explain"><b>${ok?'答对了':'这里要纠正'}</b><br>${q.e}</div>`;save();setTimeout(()=>{S.qIndex=(S.qIndex+1)%QUESTIONS.length;save();renderQ()},1100)}
+function renderMistakes(){mistakeList.innerHTML=S.mistakes.length?S.mistakes.map((m,i)=>`<div class="mistake"><div class="small">${m.type} · ${m.title}</div><div style="margin:6px 0">${m.stem}</div><div class="small">诊断：${m.explain}</div><button class="btn ghost" style="margin-top:8px" onclick="removeMistake(${i})">已掌握</button></div>`).join(''):'<div class="empty">暂时没有错题，继续保持。</div>'}
+function removeMistake(i){S.mistakes.splice(i,1);save();renderMistakes()}
+function resetDay(){S.wordDone=0;S.gDone=0;S.qDone=0;save()}
+renderHome();renderWord();renderGrammar();renderQ();
+</script>
+</body></html>
